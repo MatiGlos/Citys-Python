@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Personajes y Fechas</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <button onclick="window.location.href='/'">Ciudades</button>
+        <button onclick="window.location.href='/fechas'">Fechas / Personajes</button>
+        <button onclick="window.location.href='/lugares'">Ubicaciones</button>
+    </nav>
+
+    <div class="container">
+        <h1>Personajes y Fechas</h1>
+
+        <div class="button-container">
+            <button onclick="procesarFechas()">Procesar datos</button>
+            <button onclick="ordenarPor('edad')">Ordenar por Edad</button>
+            <button onclick="ordenarPor('fecha')">Ordenar por Fecha</button>
+            <button onclick="ordenarPor('nombre')">Ordenar por Nombre</button>
+        </div>
+
+        <ul id="resultadosFechas" class="city-list"></ul>
+    </div>
+
+    <script>
+        let datosFechas = [];
+
+        function procesarFechas() {
+            fetch('/procesar_fechas')
+                .then(res => res.json())
+                .then(data => {
+                    datosFechas = data;
+                    mostrarResultados(data);
+                });
+        }
+
+        function mostrarResultados(data) {
+            const lista = document.getElementById("resultadosFechas");
+            lista.innerHTML = "";
+            data.forEach(p => {
+                const li = document.createElement("li");
+                if (p.cumple) {
+                    li.classList.add("cumple");
+                }
+                li.innerHTML = `<strong>${p.nombre}</strong> - ${p.fecha_nacimiento} - Edad: ${p.edad} ${p.cumple ? "🎂 <span style='color:red'>(¡Cumpleaños!)</span>" : ""}`;
+                lista.appendChild(li);
+            });
+        }
+
+        function ordenarPor(campo) {
+            let ordenado = [...datosFechas];
+            if (campo === 'edad') {
+                ordenado.sort((a, b) => b.edad - a.edad);
+            } else if (campo === 'fecha') {
+                ordenado.sort((a, b) => {
+                    const [d1, m1] = a.fecha_nacimiento.split("-").map(Number);
+                    const [d2, m2] = b.fecha_nacimiento.split("-").map(Number);
+                    return m1 !== m2 ? m1 - m2 : d1 - d2;
+                });
+            } else if (campo === 'nombre') {
+                ordenado.sort((a, b) => a.nombre.localeCompare(b.nombre));
+            }
+            mostrarResultados(ordenado);
+        }
+    </script>
+</body>
+</html>

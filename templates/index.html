@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ciudades del mundo</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <button onclick="window.location.href='/'">Ciudades</button>
+        <button onclick="window.location.href='/fechas'">Fechas / Personajes</button>
+        <button onclick="window.location.href='/lugares'">Ubicaciones</button>
+    </nav>
+
+    <div class="container">
+        <h1>Ciudades</h1>
+        <div class="search-box">
+            <div class="input-container">
+                <input type="text" id="busqueda" placeholder="Buscar ciudad...">
+                <!-- Ícono SVG de lupa -->
+                <button onclick="buscarCiudad()" aria-label="Buscar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242 1.106a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Botón separado -->
+        <div class="view-all-container">
+            <button onclick="verTodas()" aria-label="Ver Todas">
+                <!-- Ícono SVG de lista -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M2 2.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"/>
+                </svg>
+                Ver todas
+            </button>
+        </div>
+
+        <ul id="resultados" class="city-list"></ul>
+    </div>
+
+    <script>
+        function buscarCiudad() {
+            const query = document.getElementById("busqueda").value;
+            fetch("/buscar?ciudad=" + query)
+                .then(response => response.json())
+                .then(data => mostrarResultados(data));
+        }
+        function verTodas() {
+            fetch("/todas")
+                .then(response => response.json())
+                .then(data => mostrarResultados(data));
+        }
+        function mostrarResultados(data) {
+            const lista = document.getElementById("resultados");
+            lista.innerHTML = "";
+            if (data.length === 0) {
+                lista.innerHTML = "<li>No se encontraron resultados.</li>";
+                return;
+            }
+            data.forEach(ciudad => {
+                const li = document.createElement("li");
+                li.textContent = ciudad;
+                lista.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>

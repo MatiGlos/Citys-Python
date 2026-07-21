@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ubicaciones</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+</head>
+<body>
+    <nav class="navbar">
+        <button onclick="window.location.href='/'">Ciudades</button>
+        <button onclick="window.location.href='/fechas'">Fechas / Personajes</button>
+        <button onclick="window.location.href='/lugares'">Ubicaciones</button>
+    </nav>
+    <div class="container">
+        <h1>Ubicaciones Normalizadas</h1>
+        <div class="contenedor-columnas">
+            <div class="columna" id="col-lugares">
+                <h3>Lugares</h3>
+            </div>
+            <div class="columna" id="col-geo">
+                <h3>Georreferencias</h3>
+            </div>
+            <div class="columna" id="col-direcciones">
+                <h3>Direcciones</h3>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function cargarUbicaciones() {
+            const res = await fetch("/lugares/procesar");
+            const datos = await res.json();
+
+            const contLugares = document.getElementById("col-lugares");
+            const contGeo = document.getElementById("col-geo");
+            const contDirecciones = document.getElementById("col-direcciones");
+
+            datos.lugares.forEach(lugar => {
+                const div = document.createElement("div");
+                div.className = "item";
+                div.textContent = lugar;
+                contLugares.appendChild(div);
+            });
+
+            datos.georeferencias.forEach(geo => {
+                const [lat, lon] = geo.split(',').map(x => x.trim());
+                if (!lat || !lon) return; // Saltar si está mal formateado
+
+                const a = document.createElement("a");
+                a.className = "item geo-link";
+                a.href = `https://www.google.com/maps?q=${lat},${lon}`;
+                a.textContent = geo;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+
+                contGeo.appendChild(a);
+            });
+
+
+            datos.direcciones.forEach(dir => {
+                const div = document.createElement("div");
+                div.className = "item";
+                div.textContent = dir;
+                contDirecciones.appendChild(div);
+            });
+        }
+
+        window.onload = cargarUbicaciones;
+    </script>
+</body>
+</html>

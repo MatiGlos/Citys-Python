@@ -1,0 +1,11 @@
+<div class="letter-filter">
+            <span>Filtrar por letra:</span>
+            <div class="letters">
+                <button onclick="filtrarPorLetra('ALL')">TODAS</button>
+                <script>
+                    for (let i = 65; i <= 90; i++) {
+                        document.write(`<button onclick="filtrarPorLetra('${String.fromCharCode(i)}')">${String.fromCharCode(i)}</button>`);
+                    }
+                </script>
+            </div>
+        </div>
